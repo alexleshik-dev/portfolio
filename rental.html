@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ИИ-агент для продажи посуточной аренды. Кейс</title>
+<meta name="description" content="Кейс. ИИ-агент ведёт диалог с гостем, подбирает варианты, считает цену и оформляет заявку. Кабинет менеджера на Vue 3, backend на Python и PostgreSQL, 105 тестов.">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="case.css">
+</head>
+<body class="case">
+<div class="wrap">
+
+  <header>
+    <a class="back" href="index.html">/ все кейсы</a>
+    <h1>ИИ-агент для продажи посуточной аренды</h1>
+    <p class="sub">Ведёт диалог с гостем, подбирает варианты, считает стоимость и оформляет заявку. Менеджер видит результат в кабинете, а не переписку на сто сообщений.</p>
+    <div class="meta">
+      <span class="tag">Python 3.12</span>
+      <span class="tag">PostgreSQL 16</span>
+      <span class="tag">Vue 3 + TypeScript</span>
+      <span class="tag">PrimeVue</span>
+      <span class="tag">Docker Compose</span>
+      <span class="tag">105 тестов</span>
+    </div>
+    <div class="cta">
+      <a class="btn btn--main" href="https://rental.150-241-66-186.nip.io">Открыть кабинет</a>
+      <a class="btn" href="https://rental.150-241-66-186.nip.io/chat">Поговорить с ботом</a>
+      <a class="btn" href="#video">Смотреть запись</a>
+    </div>
+  </header>
+
+  <h2>Задача</h2>
+  <p>Собрать сервис, который закрывает путь гостя от вопроса до заявки без участия менеджера. Гость пишет в чат, агент уточняет город, даты, число гостей и бюджет, ищет подходящие варианты в базе, считает стоимость за все ночи, отвечает на вопросы по правилам заселения и оформляет заявку. Менеджер получает готовую заявку с датами, вариантом и суммой.</p>
+
+  <div class="facts">
+    <div class="fact"><b>7</b><span>инструментов у агента</span></div>
+    <div class="fact"><b>105</b><span>тестов, все зелёные</span></div>
+    <div class="fact"><b>11</b><span>таблиц в базе</span></div>
+  </div>
+
+  <h2>Как устроено</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Ядро диалога</h3>
+      <p>Модель с вызовом инструментов. Каждый шаг виден в интерфейсе плашкой, видно какой инструмент вызван и что он вернул.</p>
+    </div>
+    <div class="card">
+      <h3>Данные</h3>
+      <p>Объекты, варианты, тарифы с минимальным сроком, гости, переписки, заявки и брони. Схема совпадает с той, что была в задании.</p>
+    </div>
+    <div class="card">
+      <h3>Кабинет</h3>
+      <p>Переписки, заявки, каналы, инструкция боту, типовые вопросы и каталог с ценами. Всё редактируется без правки кода.</p>
+    </div>
+    <div class="card">
+      <h3>Каналы</h3>
+      <p>Веб-чат и Telegram. Вебхук и длинный опрос, ответ уходит в тот же диалог. Демо работает на веб-чате.</p>
+    </div>
+  </div>
+
+  <h2>Инструменты агента</h2>
+  <ul class="tools">
+    <li><code>save_request</code> запоминает пожелания гостя по ходу разговора</li>
+    <li><code>search_units</code> ищет свободные варианты по городу, датам и бюджету</li>
+    <li><code>unit_details</code> показывает подробности варианта и правила</li>
+    <li><code>calc_price</code> считает стоимость за все ночи с учётом тарифа</li>
+    <li><code>search_knowledge</code> отвечает по базе типовых вопросов</li>
+    <li><code>create_booking_request</code> создаёт заявку с датами и суммой</li>
+    <li><code>list_cities</code> подсказывает, где вообще есть объекты</li>
+  </ul>
+
+  <h2>Как это выглядит</h2>
+  <div class="shots">
+    <figure class="wide">
+      <img src="img/chat.png" alt="Диалог с ботом, два варианта с ценами">
+      <figcaption>Диалог. Гость назвал даты и бюджет, агент нашёл два варианта и посчитал сумму за три ночи</figcaption>
+    </figure>
+    <figure>
+      <img src="img/dashboard.png" alt="Обзор сервиса">
+      <figcaption>Обзор. Переписки, ответы бота, заявки и статусы каналов</figcaption>
+    </figure>
+    <figure>
+      <img src="img/leads.png" alt="Список заявок">
+      <figcaption>Заявки. Даты, вариант, сумма и статус брони</figcaption>
+    </figure>
+    <figure>
+      <img src="img/conversations.png" alt="Переписки">
+      <figcaption>Переписки. Превью последнего сообщения и связанная заявка</figcaption>
+    </figure>
+    <figure>
+      <img src="img/catalog.png" alt="Каталог объектов">
+      <figcaption>Каталог. Объекты, варианты и тарифы по датам</figcaption>
+    </figure>
+    <figure class="wide">
+      <img src="img/knowledge.png" alt="Типовые вопросы">
+      <figcaption>База знаний. Типовые вопросы, по которым агент отвечает без менеджера</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="video">Запись работы</h2>
+  <p>Три минуты двадцать секунд, четырнадцать подписей по шагам. От первого сообщения гостя до заявки в кабинете.</p>
+  <div class="video">
+    <video controls preload="metadata" poster="img/dashboard.png">
+      <source src="rental-demo.mp4" type="video/mp4">
+      Ваш браузер не поддерживает видео. <a href="rental-demo.mp4">Скачать файл</a>.
+    </video>
+  </div>
+
+  <h2>Что внутри</h2>
+  <ul>
+    <li>Сервер на стандартной библиотеке Python, без тяжёлых фреймворков, и PostgreSQL через psycopg 3</li>
+    <li>89 серверных тестов и 16 фронтенд, сборка фронтенда без ошибок типов</li>
+    <li>SQL-миграции, демо-данные, сброс базы одной командой</li>
+    <li>Docker Compose, в контейнерах только база и backend, статика отдаётся тем же сервером</li>
+    <li>Секреты и токены только в переменных окружения, наружу через API не отдаются</li>
+  </ul>
+
+  <h2>Демо</h2>
+  <p class="note">Живой стенд на тестовых данных. Модель отвечает по засеянной базе объектов и тарифов.</p>
+  <div class="links">
+    <a href="https://rental.150-241-66-186.nip.io/chat">Диалог с ботом<span>пример из задания, 20 по 23 ноября</span></a>
+    <a href="https://rental.150-241-66-186.nip.io/leads">Заявки<span>список и карточка заявки</span></a>
+    <a href="https://rental.150-241-66-186.nip.io/conversations">Переписки<span>диалоги из веб-чата и Telegram</span></a>
+    <a href="https://rental.150-241-66-186.nip.io/catalog">Каталог<span>объекты, варианты, тарифы</span></a>
+  </div>
+
+  <h2>Что бы добавил для боевой версии</h2>
+  <ul>
+    <li>Защиту от одновременного бронирования одного варианта на уровне базы</li>
+    <li>Сверку сумм в ответе агента с расчётом, чтобы выдуманная цена не уходила гостю</li>
+    <li>Разбор отрицаний в подтверждении брони, чтобы «не бронируйте» не создавало заявку</li>
+    <li>Авторизацию менеджеров и роли, сейчас кабинет открыт</li>
+    <li>Логи диалогов и метрики по конверсии из переписки в заявку</li>
+  </ul>
+
+  <h2>Другие кейсы</h2>
+  <div class="links">
+    <a href="index.html">Все кейсы<span>список работ и как я работаю</span></a>
+    <a href="jarvis.html">Jarvis, панель управления сервером<span>терминал, сервисы и задачи с телефона</span></a>
+    <a href="ytq.html">Анализатор YouTube-каналов<span>разборы ИИ, обложки, свободные фразы, сигналы</span></a>
+    <a href="avto.html">3D-конфигуратор оклейки авто<span>модель в браузере, зоны и цена</span></a>
+    <a href="school.html">ИИ-администратор онлайн-школы<span>отвечает по материалам курса и передаёт сложное человеку</span></a>
+    <a href="constructor.html">Конструктор чат-ботов с админкой<span>заказчик правит шаги и кнопки сам, без разработчика</span></a>
+  </div>
+
+  <footer>
+    Алексей, разработка ботов и автоматизации. Telegram <a href="https://t.me/alexleshik">@alexleshik</a>. 2026
+  </footer>
+
+</div>
+</body>
+</html>

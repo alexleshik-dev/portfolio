@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Алексей. Боты, ИИ-агенты и панели под задачу</title>
+<meta name="description" content="Telegram-боты с админкой, ИИ-агенты по документам, панели управления и сайты. Python, aiogram 3, FastAPI, RAG.">
+<meta property="og:title" content="Алексей. Боты, ИИ-агенты и панели под задачу">
+<meta property="og:description" content="Собираю ботов с админкой, ИИ-агентов и панели управления. Шесть проектов, честные сроки.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#13111c">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{
+  --canvas:#13111c;
+  --panel-1:#1b2132;
+  --panel-2:#1f2b2e;
+  --panel-3:#251823;
+  --ink:#f7f7f8;
+  --muted:#b4b3be;
+  --violet:#553f83;
+  --lilac:#a78bfa;
+  --peach:#eab38a;
+  --green:#42946e;
+  --rule:rgba(247,247,248,.14);
+  --mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --serif:'IBM Plex Serif',Georgia,'Times New Roman',serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul{margin:0}
+ul{padding:0;list-style:none}
+a{color:inherit}
+img{display:block;max-width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:16px;background:var(--violet);color:#fff;text-decoration:none;font-size:15px;font-weight:500;border:1px solid transparent;transition:background .15s,border-color .15s}
+.btn:hover,.btn:focus-visible{background:#654b9c;border-color:var(--lilac)}
+.btn.ghost{background:transparent;border-color:var(--rule)}
+.btn.ghost:hover,.btn.ghost:focus-visible{border-color:var(--lilac);background:rgba(167,139,250,.08)}
+:focus-visible{outline:2px solid var(--lilac);outline-offset:3px;border-radius:6px}
+
+header{padding:20px 0;border-bottom:1px solid var(--rule)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:28px}
+.brand{font-family:var(--serif);font-size:21px;text-decoration:none;letter-spacing:-.01em}
+.brand span{color:var(--lilac)}
+nav{display:flex;gap:26px;font-size:14px;color:var(--muted)}
+nav a{text-decoration:none}
+nav a:hover,nav a:focus-visible{color:var(--ink)}
+
+.hero{padding:72px 0 60px}
+.hero .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:start}
+.hero .kicker{color:var(--lilac);display:block;margin-bottom:20px}
+.hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(38px,5.2vw,66px);line-height:1;letter-spacing:-.025em;max-width:15ch}
+.hero h1 em{font-style:italic;color:var(--lilac)}
+.hero .lead{margin-top:26px;color:var(--muted);font-size:18px;max-width:50ch}
+.hero .stack{margin-top:20px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--peach)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.panel{background:var(--panel-1);border:1px solid rgba(247,247,248,.08);border-radius:16px;padding:22px}
+.panel .head{display:flex;align-items:center;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.panel .dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.panel .head span{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.panel dl{margin:0;padding:0}
+.panel .row{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.panel .row:last-child{border-bottom:0;padding-bottom:0}
+.panel dt{color:var(--muted)}
+.panel dd{margin:0;font-family:var(--mono);font-size:13px;color:var(--ink)}
+.panel dd.hi{color:var(--lilac)}
+
+section{padding:76px 0;border-top:1px solid var(--rule)}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-bottom:36px}
+.sec-head h2{font-family:var(--serif);font-weight:500;font-size:clamp(28px,3.4vw,38px);letter-spacing:-.02em;line-height:1.1;margin-top:10px}
+
+.cases{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.case{background:var(--panel-1);border:1px solid rgba(247,247,248,.08);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.case:nth-child(4n+2){background:var(--panel-2)}
+.case:nth-child(4n+3){background:var(--panel-3)}
+.case:nth-child(4n){background:#1c1a26}
+.case .shot{aspect-ratio:16/10;background:#171522;border-bottom:1px solid var(--rule);position:relative;overflow:hidden}
+a.case{text-decoration:none;color:inherit;transition:transform .18s,border-color .18s}
+a.case:hover,a.case:focus-visible{transform:translateY(-2px);border-color:rgba(167,139,250,.45)}
+.open{display:inline-block;margin-top:12px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--lilac)}
+.case .shot img{width:100%;height:100%;object-fit:cover;opacity:.92;transition:opacity .2s,transform .4s}
+.case:hover .shot img{opacity:1;transform:scale(1.02)}
+a.case{text-decoration:none;color:inherit;transition:transform .18s,border-color .18s}
+a.case:hover,a.case:focus-visible{transform:translateY(-2px);border-color:rgba(167,139,250,.45)}
+.open{display:inline-block;margin-top:12px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--lilac)}
+.case .art{aspect-ratio:16/10;display:flex;align-items:flex-end;justify-content:space-between;padding:24px;border-bottom:1px solid var(--rule);background:repeating-linear-gradient(135deg,rgba(255,255,255,.028) 0 1px,transparent 1px 9px),
+  radial-gradient(120% 120% at 100% 0%,rgba(167,139,250,.22),transparent 60%),
+  linear-gradient(160deg,rgba(255,255,255,.04),rgba(0,0,0,.25))}
+.case .art .big{font-family:var(--serif);font-size:72px;line-height:.85;letter-spacing:-.04em;color:rgba(247,247,248,.26)}
+.case .art .tag{align-self:flex-end;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--peach);text-align:right;line-height:1.6}
+.case .body{padding:22px 24px 24px}
+.case .num{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--peach)}
+.case h3{font-family:var(--serif);font-weight:500;font-size:22px;line-height:1.2;margin:10px 0 8px;letter-spacing:-.01em}
+.case p{color:var(--muted);font-size:15px}
+.case .stack{margin-top:14px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#7cc9a4}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.step{border-top:2px solid var(--rule);padding-top:16px}
+.step b{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--peach)}
+.step h3{font-size:16px;font-weight:500;margin:10px 0 6px}
+.step p{color:var(--muted);font-size:14px}
+
+.svc{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+.svc h3{font-size:15px;color:var(--lilac);margin-bottom:6px;font-weight:500}
+.svc p{color:var(--muted);font-size:14px}
+
+.contact{padding:76px 0;border-top:1px solid var(--rule)}
+.contact .card{background:var(--panel-1);border:1px solid rgba(167,139,250,.25);border-radius:16px;padding:44px;display:grid;grid-template-columns:1.3fr .7fr;gap:36px;align-items:center}
+.contact h2{font-family:var(--serif);font-weight:500;font-size:clamp(28px,3.6vw,40px);letter-spacing:-.02em;line-height:1.1;max-width:22ch}
+.contact p{color:var(--muted);margin-top:14px;max-width:50ch;font-size:15px}
+.contact .right{text-align:right}
+.contact .mail{display:inline-block;font-family:var(--mono);font-size:15px;color:var(--lilac);text-decoration:none;border-bottom:1px solid rgba(167,139,250,.4);padding-bottom:3px}
+.contact .note{font-size:12px;color:#6f6e7a;margin-top:12px}
+
+footer{padding:22px 0 40px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;font-size:12px;color:#6f6e7a;flex-wrap:wrap}
+
+@media (max-width:960px){
+  .hero .grid,.contact .card{grid-template-columns:1fr;gap:32px}
+  .cases{grid-template-columns:1fr}
+  .steps{grid-template-columns:repeat(2,1fr);gap:26px}
+  .svc{grid-template-columns:repeat(2,1fr);gap:24px}
+  nav{display:none}
+  .wrap{padding:0 20px}
+  section,.contact{padding:56px 0}
+  .hero{padding:40px 0 36px}
+  .contact .right{text-align:left}
+  .contact .card{padding:28px}
+  .panel{padding:18px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top">Алексей<span>.</span></a>
+    <nav aria-label="Разделы">
+      <a href="#cases">Кейсы</a>
+      <a href="#process">Как работаю</a>
+      <a href="#svc">Услуги</a>
+      <a href="#contact">Написать</a>
+    </nav>
+    <a class="btn" href="https://t.me/alexleshik">@alexleshik</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero wrap">
+    <div class="grid">
+      <div>
+        <span class="eyebrow kicker">/ боты, ИИ-агенты, панели</span>
+        <h1>Боты и панели <em>под задачу</em></h1>
+        <p class="lead">Собираю телеграм-ботов с админкой, ИИ-агентов, которые отвечают по документам, панели управления серверами и сайты. Для малого бизнеса, онлайн-школ и агентств.</p>
+        <div class="stack">Python, aiogram 3, FastAPI · RAG, WebSocket, Three.js</div>
+        <div class="actions">
+          <a class="btn" href="https://t.me/alexleshik">Написать в телеграм</a>
+          <a class="btn ghost" href="#cases">Смотреть кейсы</a>
+        </div>
+      </div>
+      <aside class="panel" aria-label="Коротко о работе">
+        <div class="head"><span class="dot"></span><span>сейчас в работе</span></div>
+        <dl>
+          <div class="row"><dt>проектов сдано</dt><dd>6</dd></div>
+          <div class="row"><dt>первый прототип</dt><dd>3 дня</dd></div>
+          <div class="row"><dt>ответ на заявку</dt><dd class="hi">в тот же день</dd></div>
+          <div class="row"><dt>стек</dt><dd>Python, FastAPI</dd></div>
+          <div class="row"><dt>формат</dt><dd>смета до старта</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+
+  <section id="cases">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow">/ кейсы</span>
+          <h2>Семь проектов, которые работают</h2>
+        </div>
+        <span class="eyebrow">/ 7 проектов</span>
+      </div>
+      <div class="cases">
+        <a class="case" href="rental.html">
+          <div class="shot"><img src="img/dashboard.png" alt="ИИ-агент для посуточной аренды" loading="lazy"></div>
+          <div class="body">
+            <span class="num">/ 01</span>
+            <h3>ИИ-агент для посуточной аренды</h3>
+            <p>Ведёт диалог с гостем, подбирает варианты, считает цену и оформляет заявку. Кабинет для менеджера, 105 тестов на ядро диалога.</p>
+            <div class="stack">Python, PostgreSQL, Vue 3</div>
+            <span class="open">смотреть кейс ↗</span>
+          </div>
+        </a>
+
+        <a class="case" href="jarvis.html">
+          <div class="shot"><img src="img/jarvis-new.png" alt="Панель управления сервером" loading="lazy"></div>
+          <div class="body">
+            <span class="num">/ 02</span>
+            <h3>Панель управления сервером</h3>
+            <p>Терминал в браузере, сервисы и логи, файлы, задачи. Ставится на телефон как приложение.</p>
+            <div class="stack">FastAPI, WebSocket, xterm.js, PWA</div>
+            <span class="open">смотреть кейс ↗</span>
+          </div>
+        </a>
+
+        <a class="case" href="ytq.html">
+          <div class="shot"><img src="img/ytq-channel.png" alt="Анализатор YouTube-каналов" loading="lazy"></div>
+          <div class="body">
+            <span class="num">/ 03</span>
+            <h3>Анализатор YouTube-каналов</h3>
+            <p>Собирает каналы без ключей API, разбирает обложки и контент, ищет свободные фразы, следит за конкурентами.</p>
+            <div class="stack">Python, FastAPI, SQLite, InnerTube</div>
+            <span class="open">смотреть кейс ↗</span>
+          </div>
+        </a>
+
+        <a class="case" href="avto.html">
+          <div class="shot"><img src="img/avto-hero.png" alt="3D-конфигуратор оклейки авто" loading="lazy"></div>
+          <div class="body">
+            <span class="num">/ 04</span>
+            <h3>3D-конфигуратор оклейки авто</h3>
+            <p>Машина крутится в браузере, зоны плёнки подсвечиваются, цена считается на месте. Сценарий на четыре шага.</p>
+            <div class="stack">Three.js, glTF, HDR</div>
+            <span class="open">смотреть кейс ↗</span>
+          </div>
+        </a>
+
+        <a class="case" href="constructor.html">
+          <div class="shot"><img src="img/botkit-1.png" alt="Конструктор чат-ботов с админкой" loading="lazy"></div>
+          <div class="body">
+            <span class="num">/ 05</span>
+            <h3>Конструктор чат-ботов с админкой</h3>
+            <p>Заказчик сам меняет шаги, кнопки и ветки через панель. Заявки в базе, выгрузка в CSV, без подписок.</p>
+            <div class="stack">FastAPI, aiogram 3, SQLite</div>
+            <span class="open">смотреть кейс ↗</span>
+          </div>
+        </a>
+
+        <a class="case" href="school.html">
+          <div class="shot"><img src="img/school-admin.png" alt="ИИ-администратор онлайн-школы" loading="lazy"></div>
+          <div class="body">
+            <span class="num">/ 06</span>
+            <h3>ИИ-администратор онлайн-школы</h3>
+            <p>Отвечает студентам по материалам курса, не выдумывает и передаёт спорное человеку. Несколько школ на одном сервере, 43 теста на ответы.</p>
+            <div class="stack">aiogram 3, FastAPI, RAG</div>
+            <span class="open">смотреть кейс ↗</span>
+          </div>
+        </a>
+      <a class="case" href="vpn.html">
+          <div class="art"><span class="big">VPN</span><span class="tag">свой сервер<br>два протокола</span></div>
+          <div class="body">
+            <span class="num">/ 07</span>
+            <h3>Личный VPN на своём сервере</h3>
+            <p>VLESS за Caddy и AmneziaWG на одном VPS. Конфиг и QR на телефон, автозапуск, без подписок и чужих аккаунтов.</p>
+            <div class="stack">VLESS, AmneziaWG, Xray, Caddy</div>
+            <span class="open">смотреть кейс ↗</span>
+          </div>
+        </a>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="process">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow">/ как идёт работа</span>
+          <h2>Четыре шага до сдачи</h2>
+        </div>
+        <span class="eyebrow">/ без сюрпризов</span>
+      </div>
+      <div class="steps">
+        <div class="step"><b>/ 01</b><h3>Разбор</h3><p>Смотрю задачу и материалы, говорю что реально нужно, а&nbsp;что можно не делать.</p></div>
+        <div class="step"><b>/ 02</b><h3>Прототип</h3><p>Показываю первый экран или сценарий, чтобы направление было видно до&nbsp;сборки.</p></div>
+        <div class="step"><b>/ 03</b><h3>Сборка</h3><p>Делаю по частям, каждую часть можно потрогать и&nbsp;поправить по ходу.</p></div>
+        <div class="step"><b>/ 04</b><h3>Сдача</h3><p>Ставлю на сервер или отдаю код, показываю как пользоваться и&nbsp;что менять самому.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="svc">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow">/ услуги</span>
+          <h2>Что делаю</h2>
+        </div>
+        <span class="eyebrow">/ 5 направлений</span>
+      </div>
+      <div class="svc">
+        <div><h3>Боты</h3><p>Телеграм-боты под задачу, с&nbsp;админкой, оплатой и выгрузкой заявок.</p></div>
+        <div><h3>ИИ-агенты</h3><p>Отвечают по документам и базе знаний, а не выдумывают. Спорное передают человеку.</p></div>
+        <div><h3>Панели</h3><p>Внутренние сервисы и панели управления, с телефона тоже.</p></div>
+        <div><h3>Сайты</h3><p>Сайты и лендинги, в&nbsp;том числе с 3D и интерактивом.</p></div>
+        <div><h3>Автоматизация</h3><p>Сбор данных, парсинг, отчёты по расписанию, связка сервисов через API.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="contact" id="contact">
+    <div class="wrap">
+      <div class="card">
+        <div>
+          <span class="eyebrow">/ связаться</span>
+          <h2>Напишите, что нужно сделать</h2>
+          <p>Скажу, реально ли это, сколько времени займёт и сколько будет стоить. Если задача не моя, скажу прямо.</p>
+        </div>
+        <div class="right">
+          <a class="btn" href="https://t.me/alexleshik">Написать в телеграм</a>
+          <div class="note">отвечаю в тот же день</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Алексей, разработка ботов и сайтов, 2026</span>
+    <span>Telegram @alexleshik</span>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>ОДИН ВИТОК</title>
+<meta name="description" content="Один снаряд, одна орбита. Обойди планету и попади в звезду. Три уровня, физика 120 Гц.">
+<meta name="theme-color" content="#efeae0">
+<style>
+  :root{
+    --bg:#efeae0; --surface:#f8f4ec; --ink:#27242e; --muted:#7c7682;
+    --line:rgba(39,36,46,.13); --emerald:#1d9a6c; --coral:#f04e37; --amber:#d9a441;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);overflow:hidden;
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    display:flex;justify-content:center;
+  }
+  .app{
+    width:min(100%,540px);height:100dvh;display:flex;flex-direction:column;
+    padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;height:42px;flex:0 0 auto}
+  .brand{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:900;letter-spacing:.1em;white-space:nowrap}
+  .mark{width:15px;height:15px;border:2px solid var(--ink);border-radius:3px;position:relative;flex:0 0 auto}
+  .mark:after{content:"";position:absolute;left:50%;top:-4px;width:3px;height:7px;margin-left:-1.5px;background:var(--coral);border-radius:2px}
+  .hud{display:flex;align-items:center;gap:12px}
+  .stat{display:flex;flex-direction:column;align-items:flex-end;line-height:1}
+  .stat span{font-size:8px;letter-spacing:.12em;color:var(--muted);font-weight:700}
+  .stat b{font-size:12px;letter-spacing:.03em;font-variant-numeric:tabular-nums;margin-top:3px}
+  .icon{
+    width:30px;height:30px;border:1px solid var(--line);border-radius:50%;background:var(--surface);
+    color:var(--ink);font-size:12px;cursor:pointer;display:grid;place-items:center;padding:0;
+  }
+  .icon svg{display:block}
+  .icon:active{transform:scale(.94)}
+  main{flex:1 1 auto;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;padding:6px 0}
+  canvas{
+    display:block;border-radius:18px;border:1px solid var(--line);
+    box-shadow:0 18px 40px -24px rgba(39,36,46,.45), 0 2px 0 rgba(255,255,255,.6) inset;
+    touch-action:none;cursor:crosshair;
+  }
+  footer{
+    flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:8px;
+    height:24px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:9px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase
+  }
+  .overlay{
+    position:absolute;inset:0;display:grid;place-items:center;padding:16px;
+    background:rgba(239,234,224,.78);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+    border-radius:18px;z-index:5;transition:opacity .18s ease;
+  }
+  .overlay.hidden{display:none}
+  .card{
+    width:100%;max-width:300px;text-align:center;background:var(--surface);
+    border:1px solid var(--line);border-radius:20px;padding:22px 20px 18px;
+    box-shadow:0 24px 50px -30px rgba(39,36,46,.55);
+  }
+  .eyebrow{font-size:8px;letter-spacing:.18em;color:var(--emerald);font-weight:800;margin-bottom:10px}
+  h1{margin:0 0 10px;font-size:30px;line-height:.95;letter-spacing:-.02em;font-weight:900}
+  .card p{margin:0 auto 16px;max-width:240px;font-size:12.5px;line-height:1.45;color:var(--muted)}
+  .card p b{color:var(--ink)}
+  button.main{
+    width:100%;border:0;border-radius:999px;background:var(--ink);color:var(--bg);
+    padding:13px 18px;font-size:11px;font-weight:900;letter-spacing:.14em;cursor:pointer;
+    font-family:inherit;
+  }
+  button.main:active{transform:translateY(1px) scale(.995)}
+  button:focus-visible{outline:2px solid var(--emerald);outline-offset:3px}
+  .sub{margin-top:10px;font-size:9px;letter-spacing:.08em;color:var(--muted);font-family:ui-monospace,Menlo,monospace;text-transform:uppercase}
+  .stats{display:flex;justify-content:center;gap:22px;margin:2px 0 16px}
+  .stats div{display:flex;flex-direction:column;gap:3px}
+  .stats span{font-size:8px;letter-spacing:.12em;color:var(--muted);font-weight:700}
+  .stats b{font-size:17px;font-variant-numeric:tabular-nums}
+  .toast{
+    position:absolute;left:50%;bottom:16%;transform:translate(-50%,8px);
+    background:var(--ink);color:var(--bg);font-size:10px;font-weight:900;letter-spacing:.14em;
+    padding:8px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:all .22s ease;z-index:4
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (max-height:620px){
+    h1{font-size:26px}.card{padding:18px 16px 14px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><span class="mark"></span>ОДИН ВИТОК</div>
+    <div class="hud">
+      <div class="stat"><span>ВИТОК</span><b id="lvl">1/3</b></div>
+      <div class="stat"><span>ПОПЫТКИ</span><b id="att">0</b></div>
+      <button class="icon" id="retry" aria-label="Заново" title="Заново (R)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 4.5V10H15"/></svg>
+      </button>
+      <button class="icon" id="sound" aria-label="Звук и музыка" title="Звук и музыка">♪</button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <canvas id="c"></canvas>
+    <div class="toast" id="toast"></div>
+    <div class="overlay" id="overlay">
+      <div class="card" id="card"></div>
+    </div>
+  </main>
+
+  <footer>
+    <span>Canvas 2D · 120 Гц</span>
+    <span>без библиотек</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const W = 420, H = 640, STEP = 1 / 120;
+  const canvas = document.getElementById("c");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const overlay = document.getElementById("overlay");
+  const card = document.getElementById("card");
+  const toastEl = document.getElementById("toast");
+  const lvlEl = document.getElementById("lvl");
+  const attEl = document.getElementById("att");
+  const soundBtn = document.getElementById("sound");
+  const retryBtn = document.getElementById("retry");
+
+  let cssScale = 1, dpr = 1;
+  let mode = "menu";           // menu | aim | fly | won | lost | final
+  let level = 0, attempts = 0, totalAttempts = 0;
+  let levelStarted = 0, finishedAt = 0;
+  let aiming = false, aimX = 0, aimY = 0, aimDX = 0, aimDY = 0;
+  let starAngle = 0, elapsed = 0;
+  let flightStarted = 0;
+  let shake = 0, shakeX = 0, shakeY = 0;
+  let muted = false;
+  let audioCtx = null;
+  let master = null, musicBus = null, musicFilter = null, musicDelay = null, musicFeedback = null;
+  let musicTimer = null, nextChord = 0, nextPluck = 0, chordIndex = 0, musicNotes = 0;
+  let raf = 0, last = 0, acc = 0;
+
+  const ball = { x: 0, y: 0, vx: 0, vy: 0, r: 5.6, alive: false, trail: [], outside: 0 };
+  const particles = [];
+  const decor = [];
+
+  const LEVELS = [
+    {
+      planet: { x: 210, y: 320, r: 70, GM: 8.0e6 },
+      pad: { x: 60, y: 320 },
+      star: { ox: 360, oy: 320, r: 12, orbit: 0, speed: 0 },
+      hint: "Планета притягивает снаряд. Попробуй облететь её по кругу."
+    },
+    {
+      planet: { x: 210, y: 330, r: 74, GM: 8.6e6 },
+      pad: { x: 60, y: 330 },
+      star: { ox: 210, oy: 118, r: 12, orbit: 0, speed: 0 },
+      hint: "Звезда сверху. Нужна вытянутая орбита, а не круг."
+    },
+    {
+      planet: { x: 210, y: 330, r: 68, GM: 7.6e6 },
+      pad: { x: 60, y: 330 },
+      star: { ox: 210, oy: 330, r: 12, orbit: 158, speed: 0.38 },
+      hint: "Звезда движется по орбите. Считай момент."
+    }
+  ];
+
+  let planet = LEVELS[0].planet;
+  let pad = LEVELS[0].pad;
+  let star = { x: 0, y: 0, r: 12, orbit: 0, speed: 0, ox: 0, oy: 0 };
+
+  // ---------- layout ----------
+  function resize() {
+    const stage = document.getElementById("stage");
+    const r = stage.getBoundingClientRect();
+    const s = Math.min((r.width - 4) / W, (r.height - 4) / H);
+    cssScale = Math.max(0.2, s);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cw = W * cssScale, ch = H * cssScale;
+    canvas.style.width = cw + "px";
+    canvas.style.height = ch + "px";
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    ctx.setTransform(dpr * cssScale, 0, 0, dpr * cssScale, 0, 0);
+    buildDecor();
+  }
+
+  function buildDecor() {
+    decor.length = 0;
+    let seed = 20261231;
+    const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+    for (let i = 0; i < 46; i++) {
+      decor.push({ x: rnd() * W, y: rnd() * H, r: 0.5 + rnd() * 1.1, a: 0.05 + rnd() * 0.09 });
+    }
+  }
+
+  // ---------- sound ----------
+  function ac() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+  function tone(freq, dur, type, vol, slide) {
+    if (muted) return;
+    const a = ac(); if (!a) return;
+    audioInit();
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freq, a.currentTime);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, a.currentTime + dur);
+    g.gain.setValueAtTime(0.0001, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(vol || 0.05, a.currentTime + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur);
+    o.connect(g); g.connect(master || a.destination);
+    o.start(); o.stop(a.currentTime + dur + 0.02);
+  }
+
+  function audioInit() {
+    const a = ac(); if (!a) return;
+    if (master) return;
+    master = a.createGain();
+    master.gain.value = muted ? 0 : 1;
+    master.connect(a.destination);
+
+    musicFilter = a.createBiquadFilter();
+    musicFilter.type = "lowpass";
+    musicFilter.frequency.value = 1500;
+    musicFilter.Q.value = 0.4;
+
+    musicBus = a.createGain();
+    musicBus.gain.value = 0.7;
+    musicFilter.connect(musicBus);
+    musicBus.connect(master);
+
+    musicDelay = a.createDelay(1.2);
+    musicDelay.delayTime.value = 0.31;
+    musicFeedback = a.createGain();
+    musicFeedback.gain.value = 0.26;
+    musicDelay.connect(musicFeedback);
+    musicFeedback.connect(musicDelay);
+    musicDelay.connect(musicBus);
+  }
+
+  // спокойная генеративная тема, без файлов
+  const CHORDS = [
+    [110.00, 261.63, 329.63], // Am
+    [87.31, 220.00, 261.63],  // F
+    [130.81, 329.63, 392.00], // C
+    [98.00, 246.94, 293.66]   // G
+  ];
+
+  function musicStart() {
+    const a = ac(); if (!a) return;
+    audioInit();
+    if (musicTimer) return;
+    nextChord = 0; nextPluck = 0; chordIndex = 0;
+    musicTimer = setInterval(musicTick, 450);
+    musicTick();
+  }
+
+  function musicTick() {
+    if (!audioCtx || muted) return;
+    const t = audioCtx.currentTime;
+    if (nextChord === 0) nextChord = t + 0.06;
+    if (nextPluck === 0) nextPluck = t + 1.1;
+    if (nextChord < t) nextChord = t + 0.06;
+    if (nextPluck < t) nextPluck = t + 0.8;
+
+    while (nextChord < t + 1.4) {
+      playPad(CHORDS[chordIndex % CHORDS.length], nextChord);
+      chordIndex++;
+      nextChord += 4.1;
+    }
+    while (nextPluck < t + 1.0) {
+      const ch = CHORDS[(chordIndex + CHORDS.length - 1) % CHORDS.length];
+      const f = ch[1 + ((Math.random() * 2) | 0)] * 2;
+      playPluck(f, nextPluck);
+      nextPluck += 2.05;
+    }
+  }
+
+  function playPad(freqs, when) {
+    const a = audioCtx;
+    for (let i = 0; i < freqs.length; i++) {
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = "sine";
+      o.frequency.value = freqs[i];
+      o.detune.value = (i - 1) * 4;
+      const vol = i === 0 ? 0.05 : 0.032;
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(vol, when + 1.4);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + 4.4);
+      o.connect(g);
+      musicFilter ? g.connect(musicFilter) : g.connect(a.destination);
+      musicNotes++;
+      o.start(when); o.stop(when + 4.5);
+    }
+  }
+
+  function playPluck(freq, when) {
+    const a = audioCtx;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = "triangle";
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(0.035, when + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + 0.85);
+    o.connect(g);
+    if (musicFilter) g.connect(musicFilter);
+    if (musicDelay) g.connect(musicDelay);
+    musicNotes++;
+    o.start(when); o.stop(when + 0.9);
+  }
+
+  function toast(text, ms) {
+    toastEl.textContent = text;
+    toastEl.classList.add("show");
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(() => toastEl.classList.remove("show"), ms || 700);
+  }
+
+  // ---------- level ----------
+  function loadLevel(i, keepAttempts) {
+    level = i;
+    const L = LEVELS[i];
+    planet = L.planet;
+    pad = L.pad;
+    star.ox = L.star.ox; star.oy = L.star.oy;
+    star.r = L.star.r; star.orbit = L.star.orbit; star.speed = L.star.speed;
+    starAngle = 0;
+    if (star.orbit) {
+      star.x = planet.x + Math.cos(starAngle) * star.orbit;
+      star.y = planet.y + Math.sin(starAngle) * star.orbit;
+    } else {
+      star.x = L.star.ox; star.y = L.star.oy;
+    }
+    ball.alive = false; ball.trail.length = 0; ball.outside = 0;
+    particles.length = 0;
+    if (!keepAttempts) { attempts = 0; }
+    levelStarted = performance.now();
+    aiming = false; aimDX = 0; aimDY = 0;
+    mode = "aim";
+    overlay.classList.add("hidden");
+    updateHud();
+  }
+
+  function updateHud() {
+    lvlEl.textContent = (level + 1) + "/" + LEVELS.length;
+    attEl.textContent = mode === "final" ? totalAttempts : attempts;
+  }
+
+  function startGame() {
+    totalAttempts = 0; attempts = 0; finishedAt = 0;
+    ac();
+    audioInit();
+    musicStart();
+    tone(220, 0.12, "triangle", 0.04, 330);
+    loadLevel(0);
+  }
+
+  function nextLevel() {
+    if (level + 1 >= LEVELS.length) { showFinal(); return; }
+    tone(330, 0.1, "triangle", 0.04, 440);
+    loadLevel(level + 1, false);
+  }
+
+  function showFinal() {
+    mode = "final";
+    updateHud();
+    finishedAt = performance.now();
+    const secs = Math.max(1, Math.round((finishedAt - levelStarted) / 1000));
+    card.innerHTML =
+      '<div class="eyebrow">ТРАЕКТОРИЯ ЗАМКНУЛАСЬ</div>' +
+      '<h1>ТРИ ВИТКА</h1>' +
+      '<p>Все три орбиты пройдены. Это уже не везение, это расчёт.</p>' +
+      '<div class="stats"><div><span>ВСЕГО ПОПЫТОК</span><b>' + totalAttempts + '</b></div>' +
+      '<div><span>ПОСЛЕДНИЙ ВИТОК</span><b>' + secs + ' с</b></div></div>' +
+      '<button class="main" data-act="restart">ЕЩЁ РАЗ</button>' +
+      '<div class="sub">один снаряд. одна орбита.</div>';
+    overlay.classList.remove("hidden");
+    tone(523, 0.5, "sine", 0.06, 784);
+    confetti(W / 2, H / 2, 80);
+  }
+
+  function win() {
+    if (mode !== "fly") return;
+    mode = "won";
+    const wonLevel = level;
+    const b = ball;
+    b.alive = false;
+    confetti(star.x, star.y, 54);
+    shake = 0.32;
+    tone(660, 0.18, "triangle", 0.05, 880);
+    setTimeout(() => { tone(990, 0.3, "sine", 0.045, 1320); }, 90);
+    toast("ВИТОК ЗАСЧИТАН", 900);
+    if (wonLevel + 1 >= LEVELS.length) { showFinal(); return; }
+    card.innerHTML =
+      '<div class="eyebrow">ОРБИТА ' + (wonLevel + 1) + ' ИЗ ' + LEVELS.length + '</div>' +
+      '<h1>ЕСТЬ</h1>' +
+      '<p>Попадание с <b>' + attempts + '</b> ' + plural(attempts, "попытки", "попытки", "попыток") + '. ' +
+      'Дальше гравитация злее.</p>' +
+      '<button class="main" data-act="next">СЛЕДУЮЩИЙ ВИТОК</button>' +
+      '<div class="sub">' + LEVELS[wonLevel + 1].hint + '</div>';
+    overlay.classList.remove("hidden");
+  }
+
+  let resetAt = 0;
+
+  function restartShot() {
+    if (mode === "menu" || mode === "final") return;
+    ball.x = pad.x; ball.y = pad.y; ball.vx = 0; ball.vy = 0;
+    ball.alive = false; ball.trail.length = 0; ball.outside = 0;
+    aiming = false; aimDX = 0; aimDY = 0;
+    overlay.classList.add("hidden");
+    mode = "aim";
+    toast("ЗАНОВО", 500);
+    tone(300, 0.06, "sine", 0.03, 220);
+  }
+
+  function lose(reason) {
+    if (mode !== "fly") return;
+    mode = "lost";
+    ball.alive = false;
+    shake = 0.22;
+    toast(reason || "МИМО", 800);
+    tone(150, 0.22, "sawtooth", 0.035, 70);
+    resetAt = elapsed + 0.8;
+  }
+
+  function plural(n, one, few, many) {
+    const m = n % 10, h = n % 100;
+    if (m === 1 && h !== 11) return one;
+    if (m >= 2 && m <= 4 && (h < 10 || h >= 20)) return few;
+    return many;
+  }
+
+  // ---------- input ----------
+  function pt(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / (r.width / W), y: (e.clientY - r.top) / (r.height / H) };
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (mode !== "aim") return;
+    e.preventDefault();
+    ac();
+    const p = pt(e);
+    aiming = true;
+    aimX = p.x; aimY = p.y;
+    aimDX = 0; aimDY = 0;
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+
+  function moveAim(e) {
+    if (!aiming) return;
+    const p = pt(e);
+    aimX = p.x; aimY = p.y;
+    aimDX = aimX - pad.x;
+    aimDY = aimY - pad.y;
+  }
+  window.addEventListener("pointermove", moveAim, { passive: false });
+  window.addEventListener("pointerup", () => {
+    if (!aiming) return;
+    aiming = false;
+    const len = Math.hypot(aimDX, aimDY);
+    if (len < 12) { aimDX = 0; aimDY = 0; return; }
+    launch(Math.atan2(aimDY, aimDX), dragToSpeed(len));
+  });
+  window.addEventListener("pointercancel", () => { aiming = false; });
+
+  const MAX_DRAG = 150, MIN_SPEED = 150, MAX_SPEED = 450;
+  function dragToSpeed(len) {
+    const p = Math.min(len / MAX_DRAG, 1);
+    return MIN_SPEED + p * (MAX_SPEED - MIN_SPEED);
+  }
+  function speedToDrag(speed) {
+    return Math.min(1, Math.max(0, (speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED))) * MAX_DRAG;
+  }
+
+  function launch(angle, speed) {
+    if (mode !== "aim") return;
+    attempts++;
+    totalAttempts++;
+    updateHud();
+    ball.x = pad.x; ball.y = pad.y;
+    ball.vx = Math.cos(angle) * speed;
+    ball.vy = Math.sin(angle) * speed;
+    ball.alive = true;
+    ball.trail.length = 0;
+    ball.outside = 0;
+    mode = "fly";
+    flightStarted = elapsed;
+    tone(180, 0.12, "square", 0.03, 120);
+    for (let i = 0; i < 8; i++) {
+      const a = angle + (Math.random() - 0.5) * 0.7;
+      particles.push({ x: ball.x, y: ball.y, vx: Math.cos(a) * (30 + Math.random() * 60),
+        vy: Math.sin(a) * (30 + Math.random() * 60), life: 0.35, max: 0.35, r: 1.4, c: "#f04e37" });
+    }
+  }
+
+  // ---------- physics ----------
+  function accel(x, y) {
+    const dx = planet.x - x, dy = planet.y - y;
+    const d2 = dx * dx + dy * dy + 90;
+    const d = Math.sqrt(d2);
+    const a = planet.GM / d2;
+    return [a * dx / d, a * dy / d];
+  }
+
+  function starAt(t) {
+    if (!star.orbit) return { x: star.ox, y: star.oy };
+    const a = starAngle + star.speed * t;
+    return { x: planet.x + Math.cos(a) * star.orbit, y: planet.y + Math.sin(a) * star.orbit };
+  }
+
+  function update(dt) {
+    elapsed += dt;
+
+    if (mode === "lost" && elapsed >= resetAt) {
+      ball.x = pad.x; ball.y = pad.y; ball.vx = 0; ball.vy = 0;
+      ball.trail.length = 0; ball.outside = 0;
+      mode = "aim";
+    }
+
+    if (star.orbit) {
+      starAngle += star.speed * dt;
+      const s = starAt(0);
+      star.x = s.x; star.y = s.y;
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vx *= 0.985; p.vy *= 0.985;
+    }
+
+    if (shake > 0) {
+      shake = Math.max(0, shake - dt * 1.8);
+      const m = shake * 12;
+      shakeX = (Math.random() - 0.5) * m;
+      shakeY = (Math.random() - 0.5) * m;
+    } else { shakeX = shakeY = 0; }
+
+    if (mode !== "fly" || !ball.alive) return;
+
+    const b = ball;
+    const oldX = b.x, oldY = b.y;
+    const [ax, ay] = accel(b.x, b.y);
+    b.vx += ax * dt; b.vy += ay * dt;
+    const sp = Math.hypot(b.vx, b.vy);
+    if (sp > 920) { b.vx = b.vx / sp * 920; b.vy = b.vy / sp * 920; }
+    b.x += b.vx * dt; b.y += b.vy * dt;
+
+    if (b.trail.length === 0 || Math.hypot(b.x - b.trail[b.trail.length - 1].x, b.y - b.trail[b.trail.length - 1].y) > 2.2) {
+      b.trail.push({ x: b.x, y: b.y });
+      if (b.trail.length > 220) b.trail.shift();
+    }
+
+    // planet hit
+    const dp = Math.hypot(b.x - planet.x, b.y - planet.y);
+    if (dp < planet.r + b.r - 1) {
+      crash(b.x, b.y);
+      lose("В ПЛАНЕТУ");
+      return;
+    }
+
+    // star hit (swept a little for fast passes)
+    const ds = Math.hypot(b.x - star.x, b.y - star.y);
+    const dsOld = Math.hypot(oldX - star.x, oldY - star.y);
+    if (ds < star.r + b.r + 2 || (dsOld > 40 && ds < 22)) { win(); return; }
+
+    // bounds
+    if (b.x < -50 || b.x > W + 50 || b.y < -50 || b.y > H + 50) {
+      b.outside += dt;
+      if (b.outside > 0.12) { lose("МИМО"); return; }
+    } else { b.outside = 0; }
+
+    // не даём снаряду крутиться вечно
+    if (elapsed - flightStarted > 6) { lose("ТАЙМ-АУТ"); }
+  }
+
+  function crash(x, y) {
+    for (let i = 0; i < 24; i++) {
+      const a = Math.random() * Math.PI * 2, s = 30 + Math.random() * 150;
+      particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+        life: 0.5 + Math.random() * 0.3, max: 0.8, r: 1 + Math.random() * 2, c: i % 3 ? "#f04e37" : "#27242e" });
+    }
+  }
+
+  function confetti(x, y, n) {
+    const colors = ["#1d9a6c", "#d9a441", "#f04e37", "#27242e"];
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, s = 40 + Math.random() * 220;
+      particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40,
+        life: 0.7 + Math.random() * 0.7, max: 1.4, r: 1 + Math.random() * 2.2,
+        c: colors[(Math.random() * colors.length) | 0] });
+    }
+  }
+
+  // ---------- prediction ----------
+  function simulate(angleDeg, speed, seconds) {
+    const a = angleDeg * Math.PI / 180;
+    let x = pad.x, y = pad.y;
+    let vx = Math.cos(a) * speed, vy = Math.sin(a) * speed;
+    const pts = [];
+    const steps = Math.round((seconds || 4.2) * 120);
+    const t0 = elapsed;
+    let hit = false, reason = "timeout";
+    for (let i = 0; i < steps; i++) {
+      const [ax, ay] = accel(x, y);
+      vx += ax * STEP; vy += ay * STEP;
+      const sp = Math.hypot(vx, vy);
+      if (sp > 920) { vx = vx / sp * 920; vy = vy / sp * 920; }
+      x += vx * STEP; y += vy * STEP;
+      if (i % 3 === 0) pts.push([x, y]);
+      const dp = Math.hypot(x - planet.x, y - planet.y);
+      if (dp < planet.r + ball.r - 1) { reason = "planet"; break; }
+      const s = star.orbit ? (() => {
+        const aa = starAngle + star.speed * (i * STEP);
+        return { x: planet.x + Math.cos(aa) * star.orbit, y: planet.y + Math.sin(aa) * star.orbit };
+      })() : { x: star.ox, y: star.oy };
+      if (Math.hypot(x - s.x, y - s.y) < star.r + ball.r + 2) { hit = true; reason = "star"; break; }
+      if (x < -50 || x > W + 50 || y < -50 || y > H + 50) { reason = "bounds"; break; }
+    }
+    return { hit, reason, pts, x, y, t0 };
+  }
+
+  // ---------- render ----------
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function starPath(x, y, R, r, n, rot) {
+    ctx.beginPath();
+    for (let i = 0; i < n * 2; i++) {
+      const rad = i % 2 ? r : R;
+      const a = rot + i * Math.PI / n;
+      const px = x + Math.cos(a) * rad, py = y + Math.sin(a) * rad;
+      i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    }
+    ctx.closePath();
+  }
+
+  function render(t) {
+    ctx.save();
+    ctx.translate(shakeX, shakeY);
+
+    // background
+    ctx.fillStyle = "#efeae0";
+    ctx.fillRect(-10, -10, W + 20, H + 20);
+
+    // grain
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = grainPattern || "transparent";
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
+
+    // dots
+    for (const d of decor) {
+      ctx.beginPath();
+      ctx.fillStyle = "rgba(39,36,46," + d.a + ")";
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // gravity rings
+    ctx.save();
+    ctx.setLineDash([2, 9]);
+    ctx.lineWidth = 1;
+    for (let k = 1; k <= 3; k++) {
+      const rr = planet.r + 26 * k;
+      ctx.strokeStyle = "rgba(39,36,46," + (0.12 - k * 0.025) + ")";
+      ctx.beginPath(); ctx.arc(planet.x, planet.y, rr, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+
+    // planet
+    ctx.save();
+    ctx.beginPath();
+    ctx.fillStyle = "#27242e";
+    ctx.arc(planet.x, planet.y, planet.r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(29,154,108,.65)";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(planet.x, planet.y, planet.r + 9, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "rgba(239,234,224,.16)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(planet.x, planet.y, planet.r - 11, 0, Math.PI * 2); ctx.stroke();
+
+    const hg = ctx.createRadialGradient(planet.x - planet.r * 0.35, planet.y - planet.r * 0.4, 2,
+      planet.x - planet.r * 0.2, planet.y - planet.r * 0.25, planet.r * 1.1);
+    hg.addColorStop(0, "rgba(255,255,255,.14)");
+    hg.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.arc(planet.x, planet.y, planet.r, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // orbit guide for moving star
+    if (star.orbit) {
+      ctx.save();
+      ctx.setLineDash([4, 8]);
+      ctx.strokeStyle = "rgba(217,164,65,.35)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(planet.x, planet.y, star.orbit, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    // star
+    const pulse = 1 + Math.sin(t * 4.2) * 0.07;
+    ctx.save();
+    ctx.translate(star.x, star.y);
+    ctx.rotate(Math.sin(t * 0.9) * 0.12);
+    ctx.shadowColor = "rgba(217,164,65,.75)";
+    ctx.shadowBlur = 20;
+    ctx.fillStyle = "#d9a441";
+    starPath(0, 0, star.r * 1.7 * pulse, star.r * 0.62 * pulse, 5, -Math.PI / 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#fff7e2";
+    starPath(0, 0, star.r * 0.85 * pulse, star.r * 0.3 * pulse, 5, -Math.PI / 2);
+    ctx.fill();
+    ctx.restore();
+
+    // pad
+    ctx.save();
+    ctx.strokeStyle = "rgba(39,36,46,.28)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(Math.max(12, pad.x - 26), pad.y + 11);
+    ctx.lineTo(Math.min(W - 12, pad.x + 26), pad.y + 11);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(39,36,46,.14)";
+    roundRect(pad.x - 13, pad.y + 5, 26, 7, 3);
+    ctx.fill();
+    ctx.restore();
+
+    // prediction + aim
+    if (mode === "aim" && aiming) {
+      const len = Math.hypot(aimDX, aimDY);
+      if (len > 12) {
+        const ang = Math.atan2(aimDY, aimDX);
+        const speed = dragToSpeed(len);
+        const sim = simulate(ang * 180 / Math.PI, speed, 4.2);
+        ctx.save();
+        ctx.setLineDash([2, 6]);
+        ctx.strokeStyle = sim.hit ? "rgba(29,154,108,.55)" : "rgba(39,36,46,.26)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (let i = 0; i < sim.pts.length; i++) {
+          const p = sim.pts[i];
+          i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // aim line
+        ctx.save();
+        ctx.strokeStyle = "rgba(240,78,55,.65)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(pad.x, pad.y); ctx.lineTo(pad.x + Math.cos(ang) * len, pad.y + Math.sin(ang) * len); ctx.stroke();
+        ctx.restore();
+
+        // power arc
+        const p = Math.min(len / MAX_DRAG, 1);
+        ctx.save();
+        ctx.strokeStyle = p > 0.85 ? "#f04e37" : "#1d9a6c";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(pad.x, pad.y, 18, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // trail
+    if (ball.trail.length > 1) {
+      ctx.save();
+      ctx.lineCap = "round";
+      for (let i = 1; i < ball.trail.length; i++) {
+        const a = i / ball.trail.length;
+        ctx.strokeStyle = "rgba(240,78,55," + (a * 0.5) + ")";
+        ctx.lineWidth = 1 + a * 2.4;
+        ctx.beginPath();
+        ctx.moveTo(ball.trail[i - 1].x, ball.trail[i - 1].y);
+        ctx.lineTo(ball.trail[i].x, ball.trail[i].y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // ball at pad or flying
+    const bx = ball.alive ? ball.x : pad.x;
+    const by = ball.alive ? ball.y : pad.y;
+    ctx.save();
+    ctx.shadowColor = "rgba(240,78,55,.5)";
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = "#f04e37";
+    ctx.beginPath(); ctx.arc(bx, by, ball.r, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "rgba(255,255,255,.55)";
+    ctx.beginPath(); ctx.arc(bx - 1.7, by - 1.9, 1.7, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // particles
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.max);
+      ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+  }
+
+  // ---------- loop ----------
+  function frame(now) {
+    if (!last) last = now;
+    const dt = Math.min(0.08, (now - last) / 1000);
+    last = now;
+    acc += dt;
+    let guard = 0;
+    while (acc >= STEP && guard++ < 12) {
+      update(STEP);
+      acc -= STEP;
+    }
+    render(now / 1000);
+    raf = requestAnimationFrame(frame);
+  }
+
+  // ---------- grain ----------
+  let grainPattern = null;
+  function makeGrain() {
+    const c = document.createElement("canvas");
+    c.width = 64; c.height = 64;
+    const g = c.getContext("2d");
+    const img = g.createImageData(64, 64);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = Math.random() > 0.5 ? 39 : 255;
+      img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = v;
+      img.data[i + 3] = Math.floor(Math.random() * 7);
+    }
+    g.putImageData(img, 0, 0);
+    grainPattern = ctx.createPattern(c, "repeat");
+  }
+
+  // ---------- overlay actions ----------
+  overlay.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-act]");
+    if (!b) return;
+    ac();
+    const act = b.getAttribute("data-act");
+    if (act === "start" || act === "restart") startGame();
+    else if (act === "next") nextLevel();
+  });
+
+  retryBtn.addEventListener("click", restartShot);
+
+  soundBtn.addEventListener("click", () => {
+    muted = !muted;
+    soundBtn.style.opacity = muted ? ".4" : "1";
+    audioInit();
+    if (master) {
+      const t = ac().currentTime;
+      master.gain.cancelScheduledValues(t);
+      master.gain.setTargetAtTime(muted ? 0 : 1, t, 0.05);
+    }
+    if (!muted) { musicStart(); tone(440, 0.08, "sine", 0.04); }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if ((e.key === "r" || e.key === "R") && mode !== "menu" && mode !== "final") {
+      e.preventDefault();
+      restartShot();
+      return;
+    }
+    if (overlay.classList.contains("hidden")) return;
+    if (e.code === "Space" || e.code === "Enter") {
+      const b = overlay.querySelector("[data-act]");
+      if (b) { e.preventDefault(); b.click(); }
+    }
+  });
+
+  function showStart() {
+    mode = "menu";
+    const L = LEVELS[0];
+    planet = L.planet; pad = L.pad;
+    star.ox = L.star.ox; star.oy = L.star.oy; star.r = L.star.r;
+    star.orbit = 0; star.speed = 0;
+    star.x = L.star.ox; star.y = L.star.oy;
+    ball.x = pad.x; ball.y = pad.y; ball.trail.length = 0;
+    attempts = 0; updateHud();
+    card.innerHTML =
+      '<div class="eyebrow">ПОТЯНИ. ОТПУСТИ. ОБЛЕТИ.</div>' +
+      '<h1>ОДИН<br>ВИТОК</h1>' +
+      '<p>Потяни от площадки и отпусти. Планета притягивает снаряд. Обойди её и попади в звезду.</p>' +
+      '<button class="main" data-act="start">ИГРАТЬ</button>' +
+      '<div class="sub">мышь или палец · три уровня</div>';
+    overlay.classList.remove("hidden");
+  }
+
+  window.addEventListener("resize", () => { resize(); restat(); });
+  function restat() {
+    const L = LEVELS[level];
+    planet = L.planet; pad = L.pad;
+  }
+
+  makeGrain();
+  resize();
+  showStart();
+  ball.x = pad.x; ball.y = pad.y;
+  requestAnimationFrame(frame);
+
+  // debug/test handle
+  window.__game = {
+    get mode() { return mode; },
+    get level() { return level; },
+    get attempts() { return attempts; },
+    get star() { return { x: star.x, y: star.y, r: star.r }; },
+    get planet() { return planet; },
+    get pad() { return pad; },
+    get ball() { return { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy, alive: ball.alive, trail: ball.trail.length }; },
+    simulate: (a, s) => simulate(a, s, 5),
+    advance: (sec) => {
+      const n = Math.max(0, Math.round((sec || 0) / STEP));
+      for (let i = 0; i < n; i++) update(STEP);
+      return mode;
+    },
+    dragToSpeed,
+    speedToDrag,
+    win: () => { mode = "fly"; win(); },
+    restart: restartShot,
+    music: () => ({ state: audioCtx ? audioCtx.state : "none", timer: !!musicTimer, muted, notes: musicNotes }),
+    volume: () => (master ? +master.gain.value.toFixed(3) : null),
+    launch: (a, s) => launch(a, s)
+  };
+})();
+</script>
+</body>
+</html>
