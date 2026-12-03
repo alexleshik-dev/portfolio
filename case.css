@@ -100,6 +100,10 @@ footer a:hover{color:var(--paper)}
 .phone figcaption{color:var(--muted);font-size:13px;margin-top:8px;max-width:300px}
 
 /* шапка кейса */
+.topbar{display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-bottom:26px}
+.brand{font-family:var(--serif);font-size:20px;color:var(--paper);letter-spacing:-.01em}
+.tg{font-size:14px;color:var(--peach);border-bottom:1px solid rgba(255,158,109,.45);padding-bottom:2px}
+.tg:hover{color:var(--paper)}
 .back{display:inline-block;font-size:14px;color:var(--muted);margin-bottom:28px}
 .back:hover{color:var(--paper)}
 .case header{border-bottom:1px solid var(--rule);padding-bottom:32px;margin-bottom:8px}
