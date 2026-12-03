@@ -96,9 +96,9 @@ footer a:hover{color:var(--paper)}
 .back{display:inline-block;font-size:14px;color:var(--muted);margin-bottom:28px}
 .back:hover{color:var(--paper)}
 .case header{border-bottom:1px solid var(--rule);padding-bottom:32px;margin-bottom:8px}
-.meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin:20px 0 0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin:20px 0 0}
 .tag{font-size:13px;color:var(--muted)}
-.tag + .tag::before{content:"·";margin-right:14px;color:rgba(242,240,247,.35)}
+
 
 .video{margin:24px 0}
 .video video{width:100%;border:1px solid var(--rule);border-radius:10px;display:block}
