@@ -91,6 +91,7 @@ h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4vw,46px);lette
   linear-gradient(160deg,#241a3a,#121020)}
 .work h3{font-family:var(--serif);font-weight:400;font-size:clamp(20px,2.3vw,27px);letter-spacing:-.02em;line-height:1.15}
 .work p{color:var(--muted);font-size:15px;margin-top:6px;max-width:58ch}
+.work .kind{font-size:12px;color:var(--muted);opacity:.85;margin-top:6px}
 .work .stack{color:var(--muted);font-size:13px;text-align:right;max-width:16ch;line-height:1.4}
 .work:hover h3,.work:focus-visible h3{color:var(--peach)}
 .work:hover .thumb img,.work:focus-visible .thumb img{transform:scale(1.04);opacity:1}
@@ -167,8 +168,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   <section id="works">
     <div class="wrap">
       <div class="head">
-        <h2>Семь проектов, которые запущены</h2>
-        <p class="side">Каждый можно потрогать, у каждого есть страница с деталями.</p>
+        <h2>Семь проектов</h2>
+        <p class="side">Это мои проекты и тестовые задания. Коммерческих заказов пока не было, но всё работает и код открыт на GitHub.</p>
       </div>
       <div class="works">
         <a class="work" href="rental.html">
@@ -177,6 +178,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
             <h3>ИИ-агент для посуточной аренды</h3>
             <p>Ведёт диалог с гостем, подбирает варианты, считает цену и оформляет заявку. Кабинет для менеджера, 105 тестов на ядро диалога.</p>
           </div>
+          <div class="kind">личный проект</div>
           <div class="stack">Python, PostgreSQL, Vue 3</div>
         </a>
         <a class="work" href="jarvis.html">
@@ -185,6 +187,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
             <h3>Панель управления сервером</h3>
             <p>Терминал в браузере, сервисы и логи, файлы, задачи. Ставится на телефон как приложение.</p>
           </div>
+          <div class="kind">личный проект</div>
           <div class="stack">FastAPI, WebSocket, xterm.js</div>
         </a>
         <a class="work" href="ytq.html">
@@ -193,6 +196,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
             <h3>Анализатор YouTube-каналов</h3>
             <p>Собирает каналы без ключей API, разбирает обложки и контент, ищет свободные фразы, следит за конкурентами.</p>
           </div>
+          <div class="kind">личный проект</div>
           <div class="stack">Python, FastAPI, SQLite</div>
         </a>
         <a class="work" href="avto.html">
@@ -201,6 +205,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
             <h3>3D-конфигуратор оклейки авто</h3>
             <p>Машина крутится в браузере, зоны плёнки подсвечиваются, цена считается на месте. Четыре шага до заявки.</p>
           </div>
+          <div class="kind">личный проект</div>
           <div class="stack">Three.js, glTF, HDR</div>
         </a>
         <a class="work" href="constructor.html">
@@ -209,6 +214,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
             <h3>Конструктор чат-ботов с админкой</h3>
             <p>Заказчик сам меняет шаги, кнопки и ветки через панель. Заявки в базе, выгрузка в CSV, без подписок.</p>
           </div>
+          <div class="kind">личный проект</div>
           <div class="stack">FastAPI, aiogram 3, SQLite</div>
         </a>
         <a class="work" href="school.html">
@@ -217,6 +223,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
             <h3>ИИ-администратор онлайн-школы</h3>
             <p>Отвечает студентам по материалам курса, не выдумывает и передаёт спорное человеку. Несколько школ на одном сервере, 43 теста.</p>
           </div>
+          <div class="kind">личный проект</div>
           <div class="stack">aiogram 3, FastAPI, RAG</div>
         </a>
         <a class="work" href="vpn.html">
@@ -225,6 +232,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
             <h3>Личный VPN на своём сервере</h3>
             <p>VLESS за Caddy и AmneziaWG на одном VPS. Конфиг и QR на телефон, автозапуск, без подписок и чужих аккаунтов.</p>
           </div>
+          <div class="kind">личный проект</div>
           <div class="stack">VLESS, AmneziaWG, Xray</div>
         </a>
       </div>
